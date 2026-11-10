@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MARLIN · Know the ship before you go alongside</title>
+<meta name="description" content="MARLIN checks a vessel against US, UK, EU and UN sanctions, reads its own AIS broadcast, and explains the risk in plain language before a response crew commits.">
+<meta property="og:title" content="MARLIN: know the ship before you go alongside">
+<meta property="og:description" content="Sanctions screening, vessel tracking and incident triage for maritime responders.">
+<meta property="og:image" content="assets/film-poster.jpg">
+<meta name="theme-color" content="#07111e">
+<link rel="icon" href="assets/marlin.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --deep: #07111e;
+  --navy: #0a1422;
+  --raised: #0f1c2e;
+  --line: #1c2c42;
+  --steel: #4a94d6;
+  --steel-hi: #63a6e2;
+  --icy: #74cdea;
+  --ink: #e6eef7;
+  --mist: #93a6bb;
+  --alert: #e5484d;
+  --sans: 'Archivo', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --measure: 34rem;
+  --gutter: clamp(1rem, 5vw, 4.5rem);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--deep);
+  color: var(--ink);
+  font: 400 1.125rem/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+img, video { display: block; max-width: 100%; }
+a { color: var(--icy); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, video:focus-visible {
+  outline: 2px solid var(--icy); outline-offset: 3px; border-radius: 6px;
+}
+.data { font-family: var(--mono); font-feature-settings: 'zero' 1; }
+.wrap { max-width: 76rem; margin: 0 auto; padding: 0 var(--gutter); }
+
+/* ── header ───────────────────────────── */
+.top {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-block: 1.5rem;
+}
+.brand { display: flex; align-items: center; gap: .75rem; color: var(--ink); text-decoration: none; }
+.brand img { width: 2.25rem; height: 2.25rem; }
+.brand span { font-weight: 700; font-size: 1.25rem; letter-spacing: .02em; }
+.top nav { display: flex; gap: 1.75rem; font-size: .95rem; }
+.top nav a { color: var(--mist); text-decoration: none; }
+.top nav a:hover { color: var(--ink); }
+
+/* ── hero ─────────────────────────────── */
+.hero {
+  display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(2rem, 5vw, 5rem);
+  align-items: center; padding-block: clamp(3rem, 9vw, 7.5rem) clamp(3rem, 7vw, 6rem);
+}
+h1 {
+  font-size: clamp(2.5rem, 5.4vw, 4.4rem); line-height: 1.04; font-weight: 600;
+  letter-spacing: -.025em; margin: 0 0 1.5rem; max-width: 13ch;
+}
+.lede { color: var(--mist); font-size: 1.2rem; max-width: var(--measure); margin: 0 0 2.25rem; }
+.lede strong { color: var(--ink); font-weight: 500; }
+.actions { display: flex; flex-wrap: wrap; gap: .875rem; }
+.btn {
+  display: inline-flex; align-items: center; gap: .6rem;
+  padding: .85rem 1.35rem; border-radius: 8px; font: 500 1rem var(--sans);
+  text-decoration: none; border: 1px solid transparent; cursor: pointer;
+}
+.btn-primary { background: var(--steel); color: #04101d; }
+.btn-primary:hover { background: var(--steel-hi); }
+.btn-quiet { color: var(--ink); border-color: var(--line); }
+.btn-quiet:hover { border-color: var(--mist); }
+.btn svg { width: 1rem; height: 1rem; }
+
+/* the unmasking plate */
+.plate {
+  margin: 0;
+  background: var(--navy); border: 1px solid var(--line); border-radius: 14px;
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+.plate-row { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; align-items: baseline; padding-block: .9rem; }
+.plate-row + .plate-row { border-top: 1px solid var(--line); }
+.plate dt { color: var(--mist); font-size: .9rem; }
+.plate dd { margin: 0; }
+.ship { font-size: clamp(1.9rem, 3.4vw, 2.6rem); font-weight: 600; letter-spacing: -.01em; line-height: 1.1; }
+.ship.listed { color: var(--icy); }
+.sub { display: block; color: var(--mist); font-size: .95rem; margin-top: .25rem; }
+.verdict { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; }
+.verdict-text { margin: .7rem 0 0; font-size: 1rem; max-width: 34ch; }
+.score { display: flex; align-items: baseline; gap: .35rem; }
+.score b { font: 500 2.6rem/1 var(--mono); color: var(--alert); }
+.score span { color: var(--mist); font-size: .9rem; }
+.tag-critical {
+  display: inline-block; padding: .2rem .55rem; border-radius: 5px;
+  border: 1px solid rgba(229, 72, 77, .6); color: #f08a8d; font-size: .85rem;
+}
+.meter { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin-top: .9rem; }
+.meter i { display: block; height: 100%; width: 85%; background: linear-gradient(90deg, #5fb37a, #e3b341 45%, #e5484d 80%); border-radius: 3px; }
+
+/* one orchestrated reveal on load */
+@media (prefers-reduced-motion: no-preference) {
+  .js .reveal { opacity: 0; transform: translateY(6px); transition: opacity .6s ease, transform .6s ease; }
+  .js .reveal.on { opacity: 1; transform: none; }
+  .js .meter i { width: 0; transition: width 1.3s cubic-bezier(.2, .7, .2, 1); }
+  .js .meter.on i { width: 85%; }
+}
+
+/* ── film ─────────────────────────────── */
+.film { padding-block: clamp(2rem, 5vw, 4rem); }
+.film video {
+  width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; border: 1px solid var(--line);
+  background: #000;
+}
+.film figcaption { color: var(--mist); font-size: .95rem; margin-top: .9rem; }
+
+/* ── section heads ────────────────────── */
+section h2 {
+  font-size: clamp(1.9rem, 3.4vw, 2.75rem); line-height: 1.12; font-weight: 600;
+  letter-spacing: -.02em; margin: 0 0 1rem; max-width: 20ch;
+}
+.intro { color: var(--mist); max-width: var(--measure); margin: 0 0 3rem; }
+.block { padding-block: clamp(4rem, 9vw, 7rem); border-top: 1px solid var(--line); }
+
+/* ── workflow (a real sequence) ───────── */
+.steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+.step {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: center; padding-block: clamp(2rem, 4vw, 3rem);
+}
+.step + .step { border-top: 1px solid var(--line); }
+.step:nth-child(even) .step-text { order: 2; }
+.step-num { font: 500 1rem var(--mono); color: var(--icy); margin-bottom: .75rem; display: block; }
+.step h3 { font-size: 1.6rem; line-height: 1.2; font-weight: 600; margin: 0 0 .9rem; letter-spacing: -.01em; }
+.step p { color: var(--mist); margin: 0 0 1rem; max-width: 32rem; }
+.step p:last-child { margin-bottom: 0; }
+.step ul { margin: 0; padding-left: 1.1rem; color: var(--mist); max-width: 32rem; }
+.step li + li { margin-top: .35rem; }
+.shot { border-radius: 10px; border: 1px solid var(--line); overflow: hidden; background: var(--navy); }
+.shot img { width: 100%; height: auto; }
+.shot-pair { display: grid; gap: .75rem; }
+
+/* ── also included ────────────────────── */
+.also { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; margin: 0; }
+.also dt { font-weight: 600; font-size: 1.15rem; margin-bottom: .4rem; }
+.also dd { margin: 0; color: var(--mist); }
+
+/* ── limits ───────────────────────────── */
+.limits { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 5vw, 5rem); }
+.limit-list { margin: 0; }
+.limit-list div { padding-block: 1.4rem; border-top: 1px solid var(--line); }
+.limit-list div:first-child { border-top: 0; padding-top: 0; }
+.limit-list dt { font-weight: 600; font-size: 1.15rem; margin-bottom: .4rem; }
+.limit-list dd { margin: 0; color: var(--mist); }
+.limit-list dd b { color: var(--ink); font-weight: 500; }
+.fix { color: var(--ink); display: block; margin-top: .5rem; }
+.fix::before { content: 'With support: '; color: var(--icy); }
+
+/* ── audience + contact ───────────────── */
+.who { columns: 2; column-gap: 3rem; margin: 0; padding: 0; list-style: none; max-width: 48rem; }
+.who li { break-inside: avoid; padding: .9rem 0; border-top: 1px solid var(--line); }
+.who b { display: block; font-weight: 600; }
+.who span { color: var(--mist); }
+.contact { padding-block: clamp(4rem, 9vw, 7rem); border-top: 1px solid var(--line); }
+.contact-box {
+  background: var(--navy); border: 1px solid var(--line); border-radius: 16px;
+  padding: clamp(1.75rem, 5vw, 3.5rem); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 2.5rem; align-items: end;
+}
+.contact-box p { color: var(--mist); max-width: var(--measure); margin: 0 0 1rem; }
+.contact-box p:last-child { margin: 0; }
+.mail { display: block; font-size: clamp(1.15rem, 2.2vw, 1.5rem); font-weight: 500; overflow-wrap: anywhere; margin-bottom: 1.25rem; }
+.reach p { margin-bottom: .4rem; }
+
+footer { padding-block: 2.5rem 3.5rem; color: var(--mist); font-size: .9rem; border-top: 1px solid var(--line); }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; }
+footer p { margin: 0; max-width: 46rem; }
+
+/* ── responsive ───────────────────────── */
+@media (max-width: 900px) {
+  .hero, .limits, .contact-box { grid-template-columns: 1fr; }
+  .step { grid-template-columns: 1fr; }
+  .step:nth-child(even) .step-text { order: 0; }
+  .also { grid-template-columns: 1fr; gap: 1.75rem; }
+  .who { columns: 1; }
+  .top nav { display: none; }
+}
+@media (max-width: 480px) {
+  body { font-size: 1.0625rem; }
+  .plate-row { grid-template-columns: 1fr; gap: .25rem; }
+  .actions .btn { width: 100%; justify-content: center; }
+}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+
+<header class="wrap top">
+  <a class="brand" href="#" aria-label="MARLIN home">
+    <img src="assets/marlin.svg" alt="" width="36" height="36"><span>MARLIN</span>
+  </a>
+  <nav aria-label="Sections">
+    <a href="#film">Film</a>
+    <a href="#how">How it works</a>
+    <a href="#limits">Limits</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <h1>Know the ship before you go alongside.</h1>
+      <p class="lede">MARLIN checks a vessel against <strong>US, UK, EU and UN sanctions</strong>, reads what the ship itself is broadcasting, and explains the risk in plain language, before a response crew commits.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#film">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2.5v11l9-5.5z"/></svg>
+          Watch the 80-second film
+        </a>
+        <a class="btn btn-quiet" href="#contact">Become a design partner</a>
+      </div>
+    </div>
+
+    <figure class="plate" aria-label="Example check: a tanker broadcasting as MOCHA is the sanctioned FACCA">
+      <dl style="margin:0">
+        <div class="plate-row reveal" data-step="0">
+          <dt>Broadcasting as</dt>
+          <dd><span class="ship">MOCHA</span><span class="sub">Name typed by the coordinator</span></dd>
+        </div>
+        <div class="plate-row reveal" data-step="1">
+          <dt>Its own AIS says</dt>
+          <dd><span class="data" style="font-size:1.25rem">IMO 9271951</span><span class="sub">Permanent hull number, read from the ship's broadcast</span></dd>
+        </div>
+        <div class="plate-row reveal" data-step="2">
+          <dt>Listed as</dt>
+          <dd><span class="ship listed">FACCA</span><span class="sub">UK sanctions list and EU port and services ban</span></dd>
+        </div>
+        <div class="plate-row reveal" data-step="3">
+          <dt>Assessment</dt>
+          <dd>
+            <div class="verdict">
+              <div class="score"><b class="data">85</b><span>/ 100</span></div>
+              <span class="tag-critical">Critical risk</span>
+            </div>
+            <p class="verdict-text">Sanctioned tanker under a different name, about 18 days without a signal in the Black Sea.</p>
+            <div class="meter" aria-hidden="true"><i></i></div>
+          </dd>
+        </div>
+      </dl>
+    </figure>
+  </div>
+
+  <div class="wrap film" id="film">
+    <figure style="margin:0">
+      <video controls preload="metadata" playsinline poster="assets/film-poster.jpg">
+        <source src="assets/marlin-film.mp4" type="video/mp4">
+        Your browser can't play this video. <a href="assets/marlin-film.mp4">Download the film</a>.
+      </video>
+      <figcaption>MARLIN in use: one name typed, a sanctioned tanker identified, then tracking, triage and questions.</figcaption>
+    </figure>
+  </div>
+
+  <section class="block" id="how">
+    <div class="wrap">
+      <h2>From a name on a radio call to a decision</h2>
+      <p class="intro">Response coordinators often have minutes to decide whether to send help to a ship. MARLIN works through the same order they would.</p>
+
+      <ol class="steps">
+        <li class="step">
+          <div class="step-text">
+            <span class="step-num">1</span>
+            <h3>Identify the ship</h3>
+            <p>Type a name or IMO number. MARLIN screens it against 3,118 listed vessels from OFAC, the UK, the EU and the UN, and catches the usual evasions: misspellings, look-alike names, hull prefixes and renamed ships linked by their permanent IMO number.</p>
+            <p>The result is a 0–100 risk score and a written briefing where every claim cites its source.</p>
+          </div>
+          <div class="shot"><img src="assets/screen-identify.jpg" width="1600" height="1076" loading="lazy" alt="MARLIN result for MOCHA: IMO 9271951 from AIS, critical risk with two confirmed listings, score 85 of 100, and a note that the IMO is listed as FACCA."></div>
+        </li>
+        <li class="step">
+          <div class="step-text">
+            <span class="step-num">2</span>
+            <h3>See where listed ships are</h3>
+            <p>Sanctions Watch shows where sanctioned vessels have been picked up on AIS, how recently, and whether the match is confirmed by IMO number or only by radio ID.</p>
+            <p>Open any ship to see every vessel that came within 10 nautical miles of it in the hours before its last fix.</p>
+          </div>
+          <div class="shot-pair">
+            <div class="shot"><img src="assets/screen-track-watch.jpg" width="1600" height="1081" loading="lazy" alt="Sanctions Watch table listing eight sanctioned ships seen in the last seven days in the Danish Straits and Gulf of Finland, with a map."></div>
+            <div class="shot"><img src="assets/screen-track-kusto.jpg" width="1600" height="946" loading="lazy" alt="Detail for KUSTO, confirmed by IMO and listed by the EU and UK, last seen in the Gulf of Finland, with 20 other vessels within 10 nautical miles."></div>
+          </div>
+        </li>
+        <li class="step">
+          <div class="step-text">
+            <span class="step-num">3</span>
+            <h3>Triage incoming reports</h3>
+            <p>MARLIN reads four maritime news feeds, pulls out reported incidents, and screens every ship they name. Nothing becomes an incident until a coordinator promotes it.</p>
+          </div>
+          <div class="shot"><img src="assets/screen-triage.jpg" width="1600" height="716" loading="lazy" alt="Reported incidents from news feeds. The tanker Bella 1 is matched at 100% to an OFAC listing and marked verify."></div>
+        </li>
+        <li class="step">
+          <div class="step-text">
+            <span class="step-num">4</span>
+            <h3>Ask follow-up questions</h3>
+            <p>Ask MARLIN answers questions about a ship or about what is happening at sea, using the same screened data and citing it, so a coordinator can check every line before acting.</p>
+          </div>
+          <div class="shot"><img src="assets/screen-ask.jpg" width="1600" height="900" loading="lazy" alt="Ask MARLIN answering 'What kind of vessel is Mocha': an oil tanker listed as FACCA by the UK and EU, with cited identity data, last AIS position in the Black Sea, and a recommendation to verify the hull by radio."></div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2>Also in the tool</h2>
+      <dl class="also">
+        <div><dt>Fleet screening</dt><dd>Upload a list of vessels and screen them all at once.</dd></div>
+        <div><dt>Watchlist</dt><dd>Save ships of interest and see what changed since the last check: new listings, delistings and score shifts.</dd></div>
+        <div><dt>Behaviour flags</dt><dd>Loitering, ship-to-ship meetings and jumps in reported position, on the tracks MARLIN records.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="block" id="limits">
+    <div class="wrap limits">
+      <div>
+        <h2>What MARLIN can't see yet</h2>
+        <p class="intro" style="margin-bottom:0">MARLIN is a working prototype. These are its real limits today, and what outside support would fix first.</p>
+      </div>
+      <dl class="limit-list">
+        <div>
+          <dt>Coastal waters only</dt>
+          <dd>Tracking uses free, shore-based AIS. In a 10-minute worldwide sample it identified <b>7,468 ships, of which 6 were sanctioned</b>. A ship missing from the map is not proof it is inactive.
+            <span class="fix">satellite AIS for open-ocean coverage.</span></dd>
+        </div>
+        <div>
+          <dt>Gaps in the record</dt>
+          <dd>Collection currently runs on a laptop, so tracking pauses when it sleeps, and history only builds forward from when recording started.
+            <span class="fix">an always-on server and a historical AIS archive.</span></dd>
+        </div>
+        <div>
+          <dt>Incomplete identity data</dt>
+          <dd>About 2,300 listed vessels have no radio ID on record, and radio IDs get reused. MARLIN labels those matches unconfirmed until the IMO number agrees.
+            <span class="fix">richer vessel data from the sources above.</span></dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2>Who it's for</h2>
+      <ul class="who">
+        <li><b>Spill response coordinators</b><span>Deciding whether and how to respond to a ship in trouble.</span></li>
+        <li><b>Coastguards and port authorities</b><span>Checking a vessel before boarding, assisting or granting entry.</span></li>
+        <li><b>Salvors and towage</b><span>Knowing who you would be working for before you go alongside.</span></li>
+        <li><b>Marine insurers and P&amp;I clubs</b><span>Spotting sanctioned and uninsured tankers near the ships you cover.</span></li>
+        <li><b>Researchers and journalists</b><span>Following the shadow fleet with sourced, checkable findings.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="wrap">
+      <div class="contact-box">
+        <div>
+          <h2>Now inviting design partners</h2>
+          <p>We're looking for a small group of people who work at sea, in response or in maritime risk to try MARLIN on real cases and tell us what's missing. It's free, and the first conversation takes 20 minutes.</p>
+          <p>We'd also like to hear from accelerators, funders and anyone working on the shadow fleet.</p>
+        </div>
+        <div class="reach">
+          <p>Caleb Jeffery Teye, founder</p>
+          <a class="mail" href="mailto:jeffdev.mgmt@gmail.com?subject=MARLIN">jeffdev.mgmt@gmail.com</a>
+          <a class="btn btn-quiet" href="https://www.linkedin.com/in/calebjeffery" rel="noopener">Connect on LinkedIn</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>MARLIN is decision support. Sanctions listings come from public OFAC, UK, EU and UN sources; always confirm a listing with the official source before acting.</p>
+    <p>Built by Caleb Jeffery Teye.</p>
+  </div>
+</footer>
+
+<script>
+  // One orchestrated moment: the plate resolves MOCHA into FACCA.
+  (function () {
+    var rows = document.querySelectorAll('.plate .reveal');
+    var meter = document.querySelector('.meter');
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { rows.forEach(function (r) { r.classList.add('on'); }); meter.classList.add('on'); return; }
+    var delays = [250, 1150, 2050, 2950];
+    rows.forEach(function (r, i) { setTimeout(function () { r.classList.add('on'); }, delays[i]); });
+    setTimeout(function () { meter.classList.add('on'); }, 3150);
+  })();
+</script>
+</body>
+</html>
