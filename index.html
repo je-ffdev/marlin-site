@@ -39,9 +39,9 @@ body {
   font: 400 1.125rem/1.6 var(--sans);
   -webkit-font-smoothing: antialiased;
 }
-img, video { display: block; max-width: 100%; }
+img { display: block; max-width: 100%; }
 a { color: var(--icy); text-underline-offset: 3px; }
-a:focus-visible, button:focus-visible, video:focus-visible {
+a:focus-visible, button:focus-visible {
   outline: 2px solid var(--icy); outline-offset: 3px; border-radius: 6px;
 }
 .data { font-family: var(--mono); font-feature-settings: 'zero' 1; }
@@ -70,6 +70,7 @@ h1 {
 }
 .lede { color: var(--mist); font-size: 1.2rem; max-width: var(--measure); margin: 0 0 2.25rem; }
 .lede strong { color: var(--ink); font-weight: 500; }
+.film-note { color: var(--mist); font-size: .95rem; margin: 1.25rem 0 0; }
 .actions { display: flex; flex-wrap: wrap; gap: .875rem; }
 .btn {
   display: inline-flex; align-items: center; gap: .6rem;
@@ -100,28 +101,20 @@ h1 {
 .score { display: flex; align-items: baseline; gap: .35rem; }
 .score b { font: 500 2.6rem/1 var(--mono); color: var(--alert); }
 .score span { color: var(--mist); font-size: .9rem; }
-.tag-critical {
+.tag-high {
   display: inline-block; padding: .2rem .55rem; border-radius: 5px;
   border: 1px solid rgba(229, 72, 77, .6); color: #f08a8d; font-size: .85rem;
 }
 .meter { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin-top: .9rem; }
-.meter i { display: block; height: 100%; width: 85%; background: linear-gradient(90deg, #5fb37a, #e3b341 45%, #e5484d 80%); border-radius: 3px; }
+.meter i { display: block; height: 100%; width: 76%; background: linear-gradient(90deg, #5fb37a, #e3b341 45%, #e5484d 80%); border-radius: 3px; }
 
 /* one orchestrated reveal on load */
 @media (prefers-reduced-motion: no-preference) {
   .js .reveal { opacity: 0; transform: translateY(6px); transition: opacity .6s ease, transform .6s ease; }
   .js .reveal.on { opacity: 1; transform: none; }
   .js .meter i { width: 0; transition: width 1.3s cubic-bezier(.2, .7, .2, 1); }
-  .js .meter.on i { width: 85%; }
+  .js .meter.on i { width: 76%; }
 }
-
-/* ── film ─────────────────────────────── */
-.film { padding-block: clamp(2rem, 5vw, 4rem); }
-.film video {
-  width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; border: 1px solid var(--line);
-  background: #000;
-}
-.film figcaption { color: var(--mist); font-size: .95rem; margin-top: .9rem; }
 
 /* ── section heads ────────────────────── */
 section h2 {
@@ -209,7 +202,6 @@ footer p { margin: 0; max-width: 46rem; }
     <img src="assets/marlin.svg" alt="" width="36" height="36"><span>MARLIN</span>
   </a>
   <nav aria-label="Sections">
-    <a href="#film">Film</a>
     <a href="#how">How it works</a>
     <a href="#limits">Limits</a>
     <a href="#contact">Contact</a>
@@ -222,12 +214,10 @@ footer p { margin: 0; max-width: 46rem; }
       <h1>Know the ship before you go alongside.</h1>
       <p class="lede">MARLIN checks a vessel against <strong>US, UK, EU and UN sanctions</strong>, reads what the ship itself is broadcasting, and explains the risk in plain language, before a response crew commits.</p>
       <div class="actions">
-        <a class="btn btn-primary" href="#film">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2.5v11l9-5.5z"/></svg>
-          Watch the 80-second film
-        </a>
+        <a class="btn btn-primary" href="#how">See how it works</a>
         <a class="btn btn-quiet" href="#contact">Become a design partner</a>
       </div>
+      <p class="film-note">The short film is being updated and will be back soon.</p>
     </div>
 
     <figure class="plate" aria-label="Example check: a tanker broadcasting as MOCHA is the sanctioned FACCA">
@@ -248,24 +238,14 @@ footer p { margin: 0; max-width: 46rem; }
           <dt>Assessment</dt>
           <dd>
             <div class="verdict">
-              <div class="score"><b class="data">85</b><span>/ 100</span></div>
-              <span class="tag-critical">Critical risk</span>
+              <div class="score"><b class="data">76</b><span>/ 100</span></div>
+              <span class="tag-high">High risk</span>
             </div>
-            <p class="verdict-text">Sanctioned tanker under a different name, about 18 days without a signal in the Black Sea.</p>
+            <p class="verdict-text">Sanctioned tanker broadcasting under a different name.</p>
             <div class="meter" aria-hidden="true"><i></i></div>
           </dd>
         </div>
       </dl>
-    </figure>
-  </div>
-
-  <div class="wrap film" id="film">
-    <figure style="margin:0">
-      <video controls preload="metadata" playsinline poster="assets/film-poster.jpg">
-        <source src="assets/marlin-film.mp4" type="video/mp4">
-        Your browser can't play this video. <a href="assets/marlin-film.mp4">Download the film</a>.
-      </video>
-      <figcaption>MARLIN in use: one name typed, a sanctioned tanker identified, then tracking, triage and questions.</figcaption>
     </figure>
   </div>
 
@@ -279,10 +259,10 @@ footer p { margin: 0; max-width: 46rem; }
           <div class="step-text">
             <span class="step-num">1</span>
             <h3>Identify the ship</h3>
-            <p>Type a name or IMO number. MARLIN screens it against 3,118 listed vessels from OFAC, the UK, the EU and the UN, and catches the usual evasions: misspellings, look-alike names, hull prefixes and renamed ships linked by their permanent IMO number.</p>
+            <p>Type a name or IMO number. MARLIN screens it against 3,142 listed vessels from OFAC, the UK, the EU and the UN, and catches the usual evasions: misspellings, look-alike names, hull prefixes and renamed ships linked by their permanent IMO number.</p>
             <p>The result is a 0–100 risk score and a written briefing where every claim cites its source.</p>
           </div>
-          <div class="shot"><img src="assets/screen-identify.jpg" width="1600" height="1076" loading="lazy" alt="MARLIN result for MOCHA: IMO 9271951 from AIS, critical risk with two confirmed listings, score 85 of 100, and a note that the IMO is listed as FACCA."></div>
+          <div class="shot"><img src="assets/screen-identify.jpg" width="1600" height="1076" loading="lazy" alt="MARLIN result for MOCHA: IMO 9271951 from AIS, high risk with two confirmed listings, score 76 of 100, and a note that the IMO is listed as FACCA."></div>
         </li>
         <li class="step">
           <div class="step-text">
@@ -310,7 +290,7 @@ footer p { margin: 0; max-width: 46rem; }
             <h3>Ask follow-up questions</h3>
             <p>Ask MARLIN answers questions about a ship or about what is happening at sea, using the same screened data and citing it, so a coordinator can check every line before acting.</p>
           </div>
-          <div class="shot"><img src="assets/screen-ask.jpg" width="1600" height="900" loading="lazy" alt="Ask MARLIN answering 'What kind of vessel is Mocha': an oil tanker listed as FACCA by the UK and EU, with cited identity data, last AIS position in the Black Sea, and a recommendation to verify the hull by radio."></div>
+          <div class="shot"><img src="assets/screen-ask.jpg" width="1600" height="900" loading="lazy" alt="Ask MARLIN answering 'What kind of vessel is Mocha': an oil tanker listed as FACCA by the UK and EU, with cited identity data, last AIS position in the Black Sea, a score of 76, and a note that the registered owner still needs checking."></div>
         </li>
       </ol>
     </div>
