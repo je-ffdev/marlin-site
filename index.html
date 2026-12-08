@@ -7,7 +7,7 @@
 <meta name="description" content="MARLIN checks a vessel against US, UK, EU and UN sanctions, reads its own AIS broadcast, and explains the risk in plain language before a response crew commits.">
 <meta property="og:title" content="MARLIN: know the ship before you go alongside">
 <meta property="og:description" content="Sanctions screening, vessel tracking and incident triage for maritime responders.">
-<meta property="og:image" content="assets/film-poster.jpg">
+<meta property="og:image" content="https://je-ffdev.github.io/marlin-site/assets/klever-film-poster.jpg">
 <meta name="theme-color" content="#07111e">
 <link rel="icon" href="assets/marlin.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -70,7 +70,6 @@ h1 {
 }
 .lede { color: var(--mist); font-size: 1.2rem; max-width: var(--measure); margin: 0 0 2.25rem; }
 .lede strong { color: var(--ink); font-weight: 500; }
-.film-note { color: var(--mist); font-size: .95rem; margin: 1.25rem 0 0; }
 .actions { display: flex; flex-wrap: wrap; gap: .875rem; }
 .btn {
   display: inline-flex; align-items: center; gap: .6rem;
@@ -116,6 +115,15 @@ h1 {
   .js .meter.on i { width: 76%; }
 }
 
+/* ── film ─────────────────────────────── */
+.film { padding-block: clamp(1rem, 3vw, 2rem) clamp(4rem, 8vw, 6rem); scroll-margin-top: 1rem; }
+.film figure { margin: 0; }
+.film video {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px;
+  border: 1px solid var(--line); background: #000;
+}
+.film figcaption { color: var(--mist); font-size: .95rem; margin-top: .9rem; max-width: 52rem; }
+
 /* ── section heads ────────────────────── */
 section h2 {
   font-size: clamp(1.9rem, 3.4vw, 2.75rem); line-height: 1.12; font-weight: 600;
@@ -140,7 +148,11 @@ section h2 {
 .step li + li { margin-top: .35rem; }
 .shot { border-radius: 10px; border: 1px solid var(--line); overflow: hidden; background: var(--navy); }
 .shot img { width: 100%; height: auto; }
-.shot-pair { display: grid; gap: .75rem; }
+.step-wide { grid-template-columns: 1fr; scroll-margin-top: 1rem; }
+.step:nth-child(even).step-wide .step-text { order: 0; }
+.step-wide .step-text { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 clamp(1.5rem, 4vw, 4rem); }
+.seen { color: var(--ink); font-weight: 500; }
+.step .shot-note { color: var(--mist); font-size: .95rem; margin: .9rem 0 0; max-width: 52rem; }
 
 /* ── also included ────────────────────── */
 .also { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; margin: 0; }
@@ -181,7 +193,7 @@ footer p { margin: 0; max-width: 46rem; }
 /* ── responsive ───────────────────────── */
 @media (max-width: 900px) {
   .hero, .limits, .contact-box { grid-template-columns: 1fr; }
-  .step { grid-template-columns: 1fr; }
+  .step, .step-wide .step-text { grid-template-columns: 1fr; }
   .step:nth-child(even) .step-text { order: 0; }
   .also { grid-template-columns: 1fr; gap: 1.75rem; }
   .who { columns: 1; }
@@ -202,7 +214,9 @@ footer p { margin: 0; max-width: 46rem; }
     <img src="assets/marlin.svg" alt="" width="36" height="36"><span>MARLIN</span>
   </a>
   <nav aria-label="Sections">
+    <a href="#film">Film</a>
     <a href="#how">How it works</a>
+    <a href="#map">Map</a>
     <a href="#limits">Limits</a>
     <a href="#contact">Contact</a>
   </nav>
@@ -214,10 +228,12 @@ footer p { margin: 0; max-width: 46rem; }
       <h1>Know the ship before you go alongside.</h1>
       <p class="lede">MARLIN checks a vessel against <strong>US, UK, EU and UN sanctions</strong>, reads what the ship itself is broadcasting, and explains the risk in plain language, before a response crew commits.</p>
       <div class="actions">
-        <a class="btn btn-primary" href="#how">See how it works</a>
+        <a class="btn btn-primary" href="#film">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2.5v11l9-5.5z"/></svg>
+          Watch the one-minute film
+        </a>
         <a class="btn btn-quiet" href="#contact">Become a design partner</a>
       </div>
-      <p class="film-note">The short film is being updated and will be back soon.</p>
     </div>
 
     <figure class="plate" aria-label="Example check: a tanker broadcasting as MOCHA is the sanctioned FACCA">
@@ -249,6 +265,17 @@ footer p { margin: 0; max-width: 46rem; }
     </figure>
   </div>
 
+  <div class="wrap film" id="film">
+    <figure>
+      <video controls preload="metadata" playsinline poster="assets/klever-film-poster.jpg" width="1920" height="1080">
+        <source src="assets/klever-film.mp4" type="video/mp4">
+        <track kind="captions" src="assets/klever-film.en.vtt" srclang="en" label="English">
+        Your browser can't play this video. <a href="assets/klever-film.mp4">Download the film</a>.
+      </video>
+      <figcaption>One tanker, three names. The search and briefing play in real time. The check by hand was one ship, done once by MARLIN's developer on 8 December 2026, and includes time spent on paid third-party sites.</figcaption>
+    </figure>
+  </div>
+
   <section class="block" id="how">
     <div class="wrap">
       <h2>From a name on a radio call to a decision</h2>
@@ -259,21 +286,25 @@ footer p { margin: 0; max-width: 46rem; }
           <div class="step-text">
             <span class="step-num">1</span>
             <h3>Identify the ship</h3>
-            <p>Type a name or IMO number. MARLIN screens it against 3,142 listed vessels from OFAC, the UK, the EU and the UN, and catches the usual evasions: misspellings, look-alike names, hull prefixes and renamed ships linked by their permanent IMO number.</p>
+            <p>Type a name or IMO number. MARLIN screens it against 3,134 vessel records from the US, UK, EU and UN lists, and catches the usual evasions: misspellings, look-alike names, hull prefixes and renamed ships linked by their permanent IMO number.</p>
             <p>The result is a 0–100 risk score and a written briefing that cites the listing or risk factor behind its key findings.</p>
           </div>
           <div class="shot"><img src="assets/screen-identify.jpg" width="1600" height="1076" loading="lazy" alt="MARLIN result for MOCHA: IMO 9271951 from AIS, high risk with two confirmed listings, score 76 of 100, and a note that the IMO is listed as FACCA."></div>
         </li>
-        <li class="step">
+        <li class="step step-wide" id="map">
           <div class="step-text">
-            <span class="step-num">2</span>
-            <h3>See where listed ships are</h3>
-            <p>Sanctions Watch shows where sanctioned vessels have been picked up on AIS, how recently, and whether the match is confirmed by IMO number or only by radio ID.</p>
-            <p>Open any ship to see every vessel that came within 10 nautical miles of it in the hours before its last fix.</p>
+            <div>
+              <span class="step-num">2</span>
+              <h3>See where listed ships are on the map</h3>
+            </div>
+            <div>
+              <p class="seen">In the 30 days to 8 December 2026, MARLIN picked up 23 listed ships. Twelve were broadcasting a different name from the one on their listing.</p>
+              <p>The map shows where each ship was last heard and how recently. Red means the IMO number confirms the match; yellow means only the radio ID matches, so check before acting. Select a ship to see its recorded track and the vessels that came within 10 nautical miles of it.</p>
+            </div>
           </div>
-          <div class="shot-pair">
-            <div class="shot"><img src="assets/screen-track-watch.jpg" width="1600" height="1081" loading="lazy" alt="Sanctions Watch table listing eight sanctioned ships seen in the last seven days in the Danish Straits and Gulf of Finland, with a map."></div>
-            <div class="shot"><img src="assets/screen-track-kusto.jpg" width="1600" height="946" loading="lazy" alt="Detail for KUSTO, confirmed by IMO and listed by the EU and UK, last seen in the Gulf of Finland, with 20 other vessels within 10 nautical miles."></div>
+          <div>
+            <div class="shot"><img src="assets/screen-map.jpg" width="1800" height="1278" loading="lazy" alt="MARLIN's Sanctions Watch map: 23 listed vessels seen in the last 30 days, 20 confirmed by IMO and 12 broadcasting a different name, with markers in the Gulf of Finland, Danish Straits, Black Sea, Strait of Malacca and Korea Strait."></div>
+            <p class="shot-note">Last known positions, not a live feed. Coverage is coastal and has gaps, so <a href="#limits">see the limits</a>.</p>
           </div>
         </li>
         <li class="step">
@@ -303,6 +334,9 @@ footer p { margin: 0; max-width: 46rem; }
         <div><dt>Fleet screening</dt><dd>Upload a list of vessels and screen them all at once.</dd></div>
         <div><dt>Watchlist</dt><dd>Save ships of interest and see what changed since the last check: new listings, delistings and score shifts.</dd></div>
         <div><dt>Behaviour flags</dt><dd>Loitering, ship-to-ship meetings and jumps in reported position, on the tracks MARLIN records.</dd></div>
+        <div><dt>Owner screening</dt><dd>Checks the ship's owner against sanctioned companies and people, not just the ship.</dd></div>
+        <div><dt>PDF briefing</dt><dd>Download the result with its sources, the date of the data and who ran the check.</dd></div>
+        <div><dt>Audit trail</dt><dd>Keeps a tamper-evident record of each check, so a decision can be explained later.</dd></div>
       </dl>
     </div>
   </section>
